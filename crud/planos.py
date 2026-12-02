@@ -1,0 +1,37 @@
+from sqlalchemy.orm import Session
+from models.planos import Plano
+from schemas.planos import PlanoCreate, PlanoUpdate
+
+def criar_plano(db: Session, plano: PlanoCreate):
+    db_plano = Plano(**plano.model_dump())
+    db.add(db_plano)
+    db.commit()
+    db.refresh(db_plano)
+    return db_plano
+
+def listar_planos(db: Session):
+    planos = db.query(Plano).all()
+    return planos
+
+def buscar_plano(db: Session, plano_id: int):
+    plano = db.query(Plano).filter(Plano.id == plano_id).first()
+    return plano
+
+def atualizar_plano(db: Session, plano_id: int, plano: PlanoUpdate):
+    db_plano = buscar_plano(db, plano_id)
+    if db_plano is None:
+        return None
+    dados = plano.model_dump(exclude_unset=True)
+    for campo, valor in dados.items():
+        setattr(db_plano, campo, valor)
+    db.commit()
+    db.refresh(db_plano)
+    return db_plano
+
+def deletar_plano(db: Session, plano_id: int):
+    db_plano = buscar_plano(db, plano_id)
+    if db_plano is None:
+        return None
+    db.delete(db_plano)
+    db.commit()
+    return db_plano
