@@ -1,5 +1,6 @@
 from sqlalchemy.orm import Session
 from models.planos import Plano
+from models.mensalidades import Mensalidade
 from schemas.planos import PlanoCreate, PlanoUpdate
 
 def criar_plano(db: Session, plano: PlanoCreate):
@@ -30,8 +31,11 @@ def atualizar_plano(db: Session, plano_id: int, plano: PlanoUpdate):
 
 def deletar_plano(db: Session, plano_id: int):
     db_plano = buscar_plano(db, plano_id)
+    mensalidade = db.query(Mensalidade).filter(Mensalidade.plano_id == plano_id).first()
     if db_plano is None:
         return None
+    if mensalidade is not None:
+        raise ValueError("Não é possível excluir um plano com mensalidades vinculadas.")
     db.delete(db_plano)
     db.commit()
     return db_plano
