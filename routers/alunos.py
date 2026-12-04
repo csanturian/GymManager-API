@@ -36,7 +36,13 @@ def atualizar_aluno_rota(aluno_id: int, aluno: AlunoUpdate, db: Session = Depend
 
 @router.delete('/alunos/{aluno_id}', response_model=AlunoResponse)
 def deletar_aluno_rota(aluno_id: int, db: Session = Depends(get_db)):
-    aluno = deletar_aluno(db, aluno_id)
+    try:
+        aluno = deletar_aluno(db, aluno_id)
+    except ValueError as erro:
+        raise HTTPException(
+            status_code=409,
+            detail=str(erro)
+        )
     if aluno is None:
         raise HTTPException(
             status_code=404, 

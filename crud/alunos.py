@@ -1,5 +1,6 @@
 from sqlalchemy.orm import Session
 from models.alunos import Aluno
+from models.mensalidades import Mensalidade
 from schemas.alunos import AlunoCreate, AlunoUpdate
 
 def criar_aluno(db: Session, aluno: AlunoCreate):
@@ -32,6 +33,9 @@ def deletar_aluno(db: Session, aluno_id: int):
     db_aluno = buscar_aluno(db, aluno_id)
     if db_aluno is None:
         return None
+    mensalidade = db.query(Mensalidade).filter(Mensalidade.aluno_id == aluno_id).first()
+    if mensalidade is not None:
+        raise ValueError("Não é possível excluir um aluno com mensalidades vinculadas.")
     db.delete(db_aluno)
     db.commit()
     return db_aluno
