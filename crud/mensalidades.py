@@ -1,5 +1,6 @@
 from sqlalchemy.orm import Session
 from models.mensalidades import Mensalidade
+from models.pagamentos import Pagamento
 from schemas.mensalidades import MensalidadeCreate, MensalidadeUpdate
 
 def criar_mensalidade(db: Session, mensalidade: MensalidadeCreate):
@@ -32,6 +33,9 @@ def deletar_mensalidade(db: Session, mensalidade_id: int):
     db_mensalidade = buscar_mensalidade(db, mensalidade_id)
     if db_mensalidade is None:
         return None
+    pagamento = db.query(Pagamento).filter(Pagamento.mensalidade_id == mensalidade_id).first()
+    if pagamento is not None:
+        raise ValueError("Não é possível excluir uma mensalidade com pagamentos vinculados.")
     db.delete(db_mensalidade)
     db.commit()
     return db_mensalidade
