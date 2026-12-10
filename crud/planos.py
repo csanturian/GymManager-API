@@ -4,7 +4,10 @@ from models.mensalidades import Mensalidade
 from schemas.planos import PlanoCreate, PlanoUpdate
 
 def criar_plano(db: Session, plano: PlanoCreate):
+    if plano.valor <= 0:
+        raise ValueError("Não é possível criar um plano com valor zero ou negativo!")
     db_plano = Plano(**plano.model_dump())
+    db_plano.status = "Ativo"
     db.add(db_plano)
     db.commit()
     db.refresh(db_plano)

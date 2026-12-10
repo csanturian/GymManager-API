@@ -6,7 +6,7 @@ class PlanoCreate(BaseModel):
     descricao: str | None = None
     valor: Decimal
     duracao: str 
-    status: str
+    status: str = "Ativo"
 
 class PlanoResponse(BaseModel):
     id: int

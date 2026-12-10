@@ -8,7 +8,13 @@ router = APIRouter(tags=["Planos"])
 
 @router.post('/planos', response_model=PlanoResponse, status_code=201)
 def criar_plano_rota(plano: PlanoCreate, db: Session = Depends(get_db)):
-    return criar_plano(db, plano)
+    try:
+        return criar_plano(db, plano)
+    except ValueError as erro:
+        raise HTTPException(
+            status_code=409,
+            detail=str(erro)
+        )
 
 @router.get('/planos', response_model=list[PlanoResponse])
 def listar_planos_rota(db: Session = Depends(get_db)):
