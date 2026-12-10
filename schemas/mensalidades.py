@@ -26,4 +26,3 @@ class MensalidadeUpdate(BaseModel):
     data_inicio: date | None = None
     data_vencimento: date | None = None
     valor: Decimal | None = None
-    status: str | None = None

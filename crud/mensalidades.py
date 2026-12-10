@@ -36,6 +36,13 @@ def atualizar_mensalidade(db: Session, mensalidade_id: int, mensalidade: Mensali
     if db_mensalidade is None:
         return None
     dados = mensalidade.model_dump(exclude_unset=True)
+    if "valor" in dados:
+        if dados["valor"] <= 0:
+            raise ValueError("Não é possível atualizar uma mensalidade com valor zero ou negativo!")
+    data_inicio = dados.get("data_inicio", db_mensalidade.data_inicio)
+    data_vencimento = dados.get("data_vencimento", db_mensalidade.data_vencimento)
+    if data_vencimento <= data_inicio:
+        raise ValueError("A data de vencimento deve ser posterior à data de início!")
     for campo, valor in dados.items():
         setattr(db_mensalidade, campo, valor)
     db.commit()

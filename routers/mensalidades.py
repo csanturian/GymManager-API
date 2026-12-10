@@ -37,13 +37,20 @@ def buscar_mensalidade_rota(mensalidade_id: int, db: Session = Depends(get_db)):
 
 @router.patch('/mensalidades/{mensalidade_id}', response_model=MensalidadeResponse)
 def atualizar_mensalidade_rota(mensalidade_id: int, mensalidade: MensalidadeUpdate, db: Session = Depends(get_db)):
-    mensalidade_atualizada = atualizar_mensalidade(db, mensalidade_id, mensalidade)
-    if mensalidade_atualizada is None:
+    try:
+        mensalidade_atualizada = atualizar_mensalidade(db, mensalidade_id, mensalidade)
+        if mensalidade_atualizada is None:
+            raise HTTPException(
+                status_code=404,
+                detail='Mensalidade não encontrada!'
+            )
+        return mensalidade_atualizada
+
+    except ValueError as erro:
         raise HTTPException(
-            status_code=404,
-            detail='Mensalidade não encontrada!'
+            status_code=409,
+            detail=str(erro)
         )
-    return mensalidade_atualizada
 
 @router.delete('/mensalidades/{mensalidade_id}', response_model=MensalidadeResponse)
 def deletar_mensalidade_rota(mensalidade_id: int, db: Session = Depends(get_db)):
