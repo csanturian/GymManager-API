@@ -26,6 +26,9 @@ def atualizar_plano(db: Session, plano_id: int, plano: PlanoUpdate):
     if db_plano is None:
         return None
     dados = plano.model_dump(exclude_unset=True)
+    if "valor" in dados:
+        if dados["valor"] <= 0:
+            raise ValueError("Não é possível atualizar um plano com valor zero ou negativo!")
     for campo, valor in dados.items():
         setattr(db_plano, campo, valor)
     db.commit()

@@ -32,13 +32,20 @@ def buscar_plano_rota(plano_id: int, db: Session = Depends(get_db)):
 
 @router.patch('/planos/{plano_id}', response_model=PlanoResponse)
 def atualizar_plano_rota(plano_id: int, plano: PlanoUpdate, db: Session = Depends(get_db)):
-    plano_atualizado = atualizar_plano(db, plano_id, plano)
-    if plano_atualizado is None:
+    try:
+        plano_atualizado = atualizar_plano(db, plano_id, plano)
+        if plano_atualizado is None:
+            raise HTTPException(
+                status_code=404,
+                detail='Plano não encontrado!'
+            )
+        return plano_atualizado
+
+    except ValueError as erro:
         raise HTTPException(
-            status_code=404,
-            detail='Plano não encontrado!'
+            status_code=409,
+            detail=str(erro)
         )
-    return plano_atualizado
 
 @router.delete('/planos/{plano_id}', response_model=PlanoResponse)
 def deletar_plano_rota(plano_id: int, db: Session = Depends(get_db)):
