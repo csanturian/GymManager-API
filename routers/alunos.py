@@ -8,7 +8,13 @@ router = APIRouter(tags=["Alunos"])
 
 @router.post('/alunos', response_model=AlunoResponse, status_code=201)
 def criar_aluno_rota(aluno: AlunoCreate, db: Session = Depends(get_db)):
-    return criar_aluno(db, aluno)
+    try:
+        return criar_aluno(db, aluno)
+    except ValueError as erro:
+        raise HTTPException(
+            status_code=409,
+            detail=str(erro)
+        )
 
 @router.get('/alunos', response_model=list[AlunoResponse])
 def listar_alunos_rota(db: Session = Depends(get_db)):

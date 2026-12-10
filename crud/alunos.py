@@ -4,6 +4,12 @@ from models.mensalidades import Mensalidade
 from schemas.alunos import AlunoCreate, AlunoUpdate
 
 def criar_aluno(db: Session, aluno: AlunoCreate):
+    cpf_existente = db.query(Aluno).filter(Aluno.cpf == aluno.cpf).first()
+    if cpf_existente is not None:
+        raise ValueError("Já existe um aluno cadastrado com esse CPF!")
+    email_existente = db.query(Aluno).filter(Aluno.email == aluno.email).first()
+    if email_existente is not None:
+        raise ValueError("Já existe um aluno cadastrado com esse email!")
     db_aluno = Aluno(**aluno.model_dump())
     db.add(db_aluno)
     db.commit()
