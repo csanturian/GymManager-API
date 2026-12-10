@@ -39,6 +39,10 @@ def atualizar_mensalidade(db: Session, mensalidade_id: int, mensalidade: Mensali
     if "valor" in dados:
         if dados["valor"] <= 0:
             raise ValueError("Não é possível atualizar uma mensalidade com valor zero ou negativo!")
+        pagamentos_existentes = db.query(Pagamento).filter(Pagamento.mensalidade_id == mensalidade_id).all()
+        total_pago = sum(p.valor_pago for p in pagamentos_existentes)
+        if dados["valor"] < total_pago:
+            raise ValueError("O novo valor da mensalidade não pode ser inferior ao total já pago!")
     data_inicio = dados.get("data_inicio", db_mensalidade.data_inicio)
     data_vencimento = dados.get("data_vencimento", db_mensalidade.data_vencimento)
     if data_vencimento <= data_inicio:
