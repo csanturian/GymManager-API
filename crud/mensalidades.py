@@ -1,10 +1,23 @@
 from sqlalchemy.orm import Session
 from models.mensalidades import Mensalidade
 from models.pagamentos import Pagamento
+from models.alunos import Aluno
+from models.planos import Plano
 from schemas.mensalidades import MensalidadeCreate, MensalidadeUpdate
 
 def criar_mensalidade(db: Session, mensalidade: MensalidadeCreate):
+    db_aluno = db.query(Aluno).filter(Aluno.id == mensalidade.aluno_id).first()
+    db_plano = db.query(Plano).filter(Plano.id == mensalidade.plano_id).first()
+    if db_aluno is None:
+        raise LookupError("Aluno não encontrado!")
+    if db_plano is None:
+        raise LookupError("Plano não encontrado!")
+    if mensalidade.valor <= 0:
+        raise ValueError("Não é possivel criar uma mensalidade com valor zero ou negativo!")
+    if mensalidade.data_vencimento <= mensalidade.data_inicio:
+        raise ValueError("A data de vencimento deve ser posterior à data de início da mensalidade!")
     db_mensalidade = Mensalidade(**mensalidade.model_dump())
+    db_mensalidade.status = "Pendente"
     db.add(db_mensalidade)
     db.commit()
     db.refresh(db_mensalidade)

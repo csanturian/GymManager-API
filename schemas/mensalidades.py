@@ -8,7 +8,7 @@ class MensalidadeCreate(BaseModel):
     data_inicio: date
     data_vencimento: date
     valor: Decimal
-    status: str
+    status: str = "Pendente"
 
 class MensalidadeResponse(BaseModel):
     id: int

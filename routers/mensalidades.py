@@ -8,7 +8,18 @@ router = APIRouter(tags=["Mensalidades"])
 
 @router.post('/mensalidades', response_model=MensalidadeResponse, status_code=201)
 def criar_mensalidade_rota(mensalidade: MensalidadeCreate, db: Session = Depends(get_db)):
-    return criar_mensalidade(db, mensalidade)
+    try:
+        return criar_mensalidade(db, mensalidade)
+    except LookupError as erro:
+        raise HTTPException(
+            status_code=404,
+            detail=str(erro)
+        )
+    except ValueError as erro:
+        raise HTTPException(
+            status_code=409,
+            detail=str(erro)
+        )
 
 @router.get('/mensalidades', response_model=list[MensalidadeResponse])
 def listar_mensalidades_rota(db: Session = Depends(get_db)):
