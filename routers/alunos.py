@@ -32,13 +32,20 @@ def buscar_aluno_rota(aluno_id: int, db: Session = Depends(get_db)):
 
 @router.patch('/alunos/{aluno_id}', response_model=AlunoResponse)
 def atualizar_aluno_rota(aluno_id: int, aluno: AlunoUpdate, db: Session = Depends(get_db)):
-    aluno_atualizado = atualizar_aluno(db, aluno_id, aluno)
-    if aluno_atualizado is None:
+    try:
+        aluno_atualizado = atualizar_aluno(db, aluno_id, aluno)
+        if aluno_atualizado is None:
+            raise HTTPException(
+                status_code=404,
+                detail='Aluno não encontrado!'
+            )
+        return aluno_atualizado
+    
+    except ValueError as erro:
         raise HTTPException(
-            status_code=404,
-            detail='Aluno não encontrado!'
+            status_code=409,
+            detail=str(erro)
         )
-    return aluno_atualizado
 
 @router.delete('/alunos/{aluno_id}', response_model=AlunoResponse)
 def deletar_aluno_rota(aluno_id: int, db: Session = Depends(get_db)):

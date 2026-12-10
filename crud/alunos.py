@@ -29,6 +29,17 @@ def atualizar_aluno(db: Session, aluno_id: int, aluno: AlunoUpdate):
     if db_aluno is None:
         return None
     dados = aluno.model_dump(exclude_unset=True)
+    if "cpf" in dados:
+        cpf_existente = db.query(Aluno).filter(
+            Aluno.cpf == dados["cpf"],
+            Aluno.id != aluno_id
+        ).first()
+        if cpf_existente is not None:
+            raise ValueError("Já existe um aluno cadastrado com esse CPF!")
+    if "email" in dados:
+        email_existente = db.query(Aluno).filter(Aluno.email == dados["email"], Aluno.id != aluno_id).first()
+        if email_existente is not None:
+            raise ValueError("Já existe um aluno cadastrado com esse email!")
     for campo, valor in dados.items():
         setattr(db_aluno, campo, valor)
     db.commit()
