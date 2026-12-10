@@ -8,7 +8,18 @@ router = APIRouter(tags=["Pagamentos"])
 
 @router.post('/pagamentos', response_model=PagamentoResponse, status_code=201)
 def criar_pagamento_rota(pagamento: PagamentoCreate, db: Session = Depends(get_db)):
-    return criar_pagamento(db, pagamento)
+    try:
+        return criar_pagamento(db, pagamento)
+    except LookupError as erro:
+        raise HTTPException(
+            status_code=404,
+            detail=str(erro)
+        )
+    except ValueError as erro:
+        raise HTTPException(
+            status_code=409,
+            detail=str(erro)
+        )
 
 @router.get('/pagamentos', response_model=list[PagamentoResponse])
 def listar_pagamentos_rota(db: Session = Depends(get_db)):
